@@ -10,6 +10,7 @@ from pathlib import Path
 
 from .ast import Call, FunctionDeclaration, GetExpression, ImportDeclaration, Program, Variable
 from .compiler import CCompiler
+from .freestanding import FreestandingCompiler
 from .interpreter import Interpreter, RuntimeErrorRPlus
 from .lexer import Lexer, LexerError
 from .ownership import OwnershipChecker, OwnershipError
@@ -81,6 +82,7 @@ def main(argv=None):
     source.add_argument("-e", "--eval", dest="snippet", help="evaluate an R+ snippet")
     parser.add_argument("--check", action="store_true", help="type-check without running")
     parser.add_argument("--native", metavar="OUTPUT", help="compile to a native executable with clang")
+    parser.add_argument("--freestanding", metavar="OUTPUT", help="compile a minimal freestanding kernel binary")
     args = parser.parse_args(argv)
 
     try:
@@ -90,7 +92,20 @@ def main(argv=None):
             program = Program(_load_rplus_program(Path(args.file))[0])
         TypeChecker().check(program)
         OwnershipChecker().check(program)
-        if args.native:
+        if args.freestanding:
+            with tempfile.TemporaryDirectory() as directory:
+                c_path = Path(directory) / "kernel.c"
+                object_path = Path(directory) / "kernel.o"
+                c_path.write_text(FreestandingCompiler().compile(program), encoding="utf-8")
+                subprocess.run([
+                    "clang", "-target", "i386-elf", "-ffreestanding", "-fno-pie",
+                    "-fno-stack-protector", "-mno-red-zone", "-c", str(c_path), "-o", str(object_path),
+                ], check=True)
+                subprocess.run([
+                    "ld", "-m", "elf_i386", "-Ttext", "0x1000", "--oformat", "binary",
+                    "-e", "kernel_main", str(object_path), "-o", args.freestanding,
+                ], check=True)
+        elif args.native:
             with tempfile.NamedTemporaryFile(mode="w", suffix=".c", encoding="utf-8") as c_file:
                 c_file.write(CCompiler().compile(program))
                 c_file.flush()

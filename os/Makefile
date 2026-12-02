@@ -1,4 +1,4 @@
-.PHONY: all clean run
+.PHONY: all clean run run-headless
 
 BUILD := build
 KERNEL := $(BUILD)/kernel.bin
@@ -25,6 +25,9 @@ $(IMAGE): $(BOOT) $(KERNEL)
 
 run: $(IMAGE)
 	qemu-system-i386 -drive format=raw,file=$(IMAGE) -m 16M
+
+run-headless: $(IMAGE)
+	qemu-system-i386 -drive format=raw,file=$(IMAGE) -m 16M -display none -monitor none -serial none
 
 clean:
 	rm -rf $(BUILD)

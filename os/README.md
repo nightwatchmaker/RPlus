@@ -10,10 +10,16 @@ Build the image from this directory:
 make
 ```
 
-The image is written to `build/rplus-os.img`. Run it with:
+The image is written to `build/rplus-os.img`. Run it in your normal desktop terminal as your regular user:
 
 ```sh
 make run
+```
+
+Do not use `sudo make run`; `sudo` removes the desktop display authorization, so QEMU's GTK window cannot connect to your session. For a terminal-only smoke test, use:
+
+```sh
+make run-headless
 ```
 
 Current scope:

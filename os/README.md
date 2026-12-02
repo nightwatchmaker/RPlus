@@ -22,6 +22,7 @@ Current scope:
 - BIOS disk read of a separate kernel stage
 - 32-bit protected-mode handoff
 - freestanding R+ kernel binary
+- VGA text-mode boot screen with a green-to-red spinning ring for about three seconds
 - VGA text-mode output
 
 Not implemented yet:

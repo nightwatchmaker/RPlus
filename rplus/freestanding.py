@@ -31,6 +31,50 @@ class FreestandingCompiler:
         static volatile u16 *const VGA = (volatile u16 *)0xB8000;
         static u32 cursor = 0;
 
+        typedef struct {{ u64 address; u32 pitch; u32 width; u32 height; u32 bpp; }} Framebuffer;
+        static volatile Framebuffer *const FRAMEBUFFER_HANDOFF = (volatile Framebuffer *)0x7200;
+        static Framebuffer framebuffer;
+        static int framebuffer_ready = 0;
+        #define TASKBAR_HEIGHT 64
+
+        static void framebuffer_init(void) {{
+            framebuffer.address = FRAMEBUFFER_HANDOFF->address;
+            framebuffer.pitch = FRAMEBUFFER_HANDOFF->pitch;
+            framebuffer.width = FRAMEBUFFER_HANDOFF->width;
+            framebuffer.height = FRAMEBUFFER_HANDOFF->height;
+            framebuffer.bpp = FRAMEBUFFER_HANDOFF->bpp;
+            framebuffer_ready = framebuffer.address != 0 && framebuffer.bpp == 32;
+        }}
+
+        static void put_pixel(u32 x, u32 y, u32 color) {{
+            if (!framebuffer_ready || x >= framebuffer.width || y >= framebuffer.height) return;
+            volatile u32 *pixels = (volatile u32 *)(u64)framebuffer.address;
+            pixels[y * (framebuffer.pitch / 4) + x] = color;
+        }}
+
+        static void fill_rect(u32 x, u32 y, u32 width, u32 height, u32 color) {{
+            if (!framebuffer_ready) return;
+            if (x >= framebuffer.width || y >= framebuffer.height) return;
+            if (width > framebuffer.width - x) width = framebuffer.width - x;
+            if (height > framebuffer.height - y) height = framebuffer.height - y;
+            for (u32 row = 0; row < height; row++) {{
+                for (u32 column = 0; column < width; column++) put_pixel(x + column, y + row, color);
+            }}
+        }}
+
+        static void draw_desktop(void) {{
+            if (!framebuffer_ready) return;
+            fill_rect(0, 0, framebuffer.width, framebuffer.height, 0x18243b);
+            fill_rect(0, framebuffer.height - TASKBAR_HEIGHT, framebuffer.width, TASKBAR_HEIGHT, 0x101522);
+            fill_rect(24, 24, 96, 96, 0x2f80ed);
+            fill_rect(144, 24, 96, 96, 0x9b59b6);
+            fill_rect(264, 24, 96, 96, 0x27ae60);
+            fill_rect(260, 220, 1120, 680, 0x202b44);
+            fill_rect(260, 220, 1120, 44, 0x34476b);
+            fill_rect(284, 284, 1072, 560, 0x111827);
+            fill_rect(28, framebuffer.height - TASKBAR_HEIGHT + 12, 40, 40, 0x2f80ed);
+        }}
+
         static inline void port_out(u16 port, u8 value) {{
             __asm__ volatile ("outb %b0, %w1" : : "a" (value), "Nd" (port));
         }}
@@ -219,6 +263,8 @@ class FreestandingCompiler:
         }}
 
         void kernel_main(void) {{
+            framebuffer_init();
+            draw_desktop();
             boot_screen();
             clear_screen();
 {writes}

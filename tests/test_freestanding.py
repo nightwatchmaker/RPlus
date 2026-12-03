@@ -21,6 +21,11 @@ class FreestandingCompilerTests(unittest.TestCase):
         self.assertIn("static void update_cursor", generated)
         self.assertIn("0x3d4", generated)
         self.assertIn('"pause"', generated)
+        self.assertIn("typedef struct { u64 address; u32 pitch; u32 width; u32 height; u32 bpp; } Framebuffer", generated)
+        self.assertIn("static void framebuffer_init", generated)
+        self.assertIn("static void fill_rect", generated)
+        self.assertIn("static void draw_desktop", generated)
+        self.assertIn("TASKBAR_HEIGHT", generated)
 
 
 if __name__ == "__main__":

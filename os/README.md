@@ -1,8 +1,8 @@
 # R+ OS first boot slice
 
-This is the first freestanding R+ target. The kernel source is `kernel.rp`; the R+ freestanding backend lowers its string-literal `println` calls into libc-free 32-bit code that writes VGA text memory at `0xB8000`.
+This is the first freestanding R+ target. The kernel source is `kernel.rp`; the R+ freestanding backend lowers its supported code into a libc-free 64-bit kernel that currently writes VGA text memory at `0xB8000`. The generated runtime now contains a pitch-aware framebuffer desktop scaffold, but framebuffer mode selection and mapping are the next integration slice.
 
-The 512-byte BIOS boot sector loads the kernel, switches to 32-bit protected mode, and calls `kernel_main`. The image is intended for QEMU and a floppy-style raw disk layout.
+The 512-byte BIOS boot sector loads the kernel, switches through protected mode into 64-bit long mode, and calls `kernel_main`. The image is intended for QEMU and a floppy-style raw disk layout.
 
 Build the image from this directory:
 
@@ -22,7 +22,7 @@ Do not use `sudo make run`; `sudo` removes the desktop display authorization, so
 make run-headless
 ```
 
-The kernel ends in an intentional low-power `hlt` idle loop after printing its ready messages. It is not a crash yet; there is no scheduler or shell to return to. QEMU will keep showing the last VGA frame until the VM is closed.
+The kernel ends in the interactive polling shell after printing its ready messages. QEMU will keep showing the last VGA frame until the VM is closed.
 
 
 - real BIOS boot sector with `0x55AA` signature

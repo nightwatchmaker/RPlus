@@ -44,18 +44,9 @@ start:
     jmp 0x08:protected_mode
 
 disk_error:
-    mov si, disk_error_message
-.print:
-    lodsb
-    test al, al
-    jz .hang
-    mov ah, 0x0e
-    mov bx, 0x0007
-    int 0x10
-    jmp .print
-.hang:
+    cli
     hlt
-    jmp .hang
+    jmp disk_error
 
 [bits 32]
 protected_mode:
@@ -97,7 +88,6 @@ long_mode:
 
 [bits 16]
 boot_drive: db 0
-disk_error_message: db "R+ disk read failed", 0
 
 gdt_start:
     dq 0x0000000000000000

@@ -107,13 +107,92 @@ class FreestandingCompiler:
             }}
         }}
 
+        static void put_char(char character) {{
+            if (character == '\\n') {{
+                cursor = (cursor / 80 + 1) * 80;
+            }} else if (character == '\\b') {{
+                if (cursor > 0) cursor--;
+                VGA[cursor] = (u16)' ' | 0x0F00;
+            }} else {{
+                VGA[cursor++] = (u16)(unsigned char)character | 0x0F00;
+            }}
+            if (cursor >= 80 * 25) cursor = 0;
+        }}
+
+        static void clear_screen(void) {{
+            for (u32 i = 0; i < 80 * 25; i++) VGA[i] = (u16)' ' | 0x0F00;
+            cursor = 0;
+        }}
+
         static void write_text(const char *text) {{
-            for (u32 i = 0; text[i] != 0; i++) {{
-                if (text[i] == '\\n') {{
-                    cursor = (cursor / 80 + 1) * 80;
-                }} else {{
-                    VGA[cursor++] = (u16)(unsigned char)text[i] | 0x0F00;
-                    if (cursor >= 80 * 25) cursor = 0;
+            for (u32 i = 0; text[i] != 0; i++) put_char(text[i]);
+        }}
+
+        static u8 keyboard_scan_code(void) {{
+            while ((port_in(0x64) & 1) == 0) __asm__ volatile ("hlt");
+            return port_in(0x60);
+        }}
+
+        static char keyboard_character(u8 scan_code) {{
+            switch (scan_code) {{
+                case 0x02: return '1'; case 0x03: return '2'; case 0x04: return '3';
+                case 0x05: return '4'; case 0x06: return '5'; case 0x07: return '6';
+                case 0x08: return '7'; case 0x09: return '8'; case 0x0a: return '9';
+                case 0x0b: return '0'; case 0x0e: return '\\b'; case 0x1c: return '\\n';
+                case 0x10: return 'q'; case 0x11: return 'w'; case 0x12: return 'e';
+                case 0x13: return 'r'; case 0x14: return 't'; case 0x15: return 'y';
+                case 0x16: return 'u'; case 0x17: return 'i'; case 0x18: return 'o';
+                case 0x19: return 'p'; case 0x1e: return 'a'; case 0x1f: return 's';
+                case 0x20: return 'd'; case 0x21: return 'f'; case 0x22: return 'g';
+                case 0x23: return 'h'; case 0x24: return 'j'; case 0x25: return 'k';
+                case 0x26: return 'l'; case 0x2c: return 'z'; case 0x2d: return 'x';
+                case 0x2e: return 'c'; case 0x2f: return 'v'; case 0x30: return 'b';
+                case 0x31: return 'n'; case 0x32: return 'm'; case 0x39: return ' ';
+                default: return 0;
+            }}
+        }}
+
+        static int string_equal(const char *left, const char *right) {{
+            u32 i = 0;
+            while (left[i] != 0 && right[i] != 0) {{
+                if (left[i] != right[i]) return 0;
+                i++;
+            }}
+            return left[i] == 0 && right[i] == 0;
+        }}
+
+        static void idle(void);
+
+        static void shell(void) {{
+            char line[64];
+            u32 length = 0;
+            write_text("R+ shell ready\\nR+> ");
+            for (;;) {{
+                u8 scan_code = keyboard_scan_code();
+                if (scan_code & 0x80) continue;
+                char character = keyboard_character(scan_code);
+                if (character == 0) continue;
+                if (character == '\\b') {{
+                    if (length > 0) {{
+                        length--;
+                        put_char('\\b');
+                    }}
+                    continue;
+                }}
+                if (character == '\\n') {{
+                    line[length] = 0;
+                    write_text("\\n");
+                    if (string_equal(line, "help")) write_text("commands: help, clear, halt\\n");
+                    else if (string_equal(line, "clear")) clear_screen();
+                    else if (string_equal(line, "halt")) idle();
+                    else if (length != 0) write_text("unknown command\\n");
+                    length = 0;
+                    write_text("R+> ");
+                    continue;
+                }}
+                if (length < sizeof(line) - 1) {{
+                    line[length++] = character;
+                    put_char(character);
                 }}
             }}
         }}
@@ -127,6 +206,6 @@ class FreestandingCompiler:
         void kernel_main(void) {{
             boot_screen();
 {writes}
-            idle();
+            shell();
         }}
 '''

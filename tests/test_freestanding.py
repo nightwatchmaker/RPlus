@@ -15,6 +15,8 @@ class FreestandingCompilerTests(unittest.TestCase):
         self.assertIn("gradient_color", generated)
         self.assertIn('write_text("ready\\n")', generated)
         self.assertIn('"hlt"', generated)
+        self.assertIn("static void shell", generated)
+        self.assertIn("commands: help, clear, halt", generated)
 
 
 if __name__ == "__main__":

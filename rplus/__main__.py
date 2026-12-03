@@ -98,11 +98,11 @@ def main(argv=None):
                 object_path = Path(directory) / "kernel.o"
                 c_path.write_text(FreestandingCompiler().compile(program), encoding="utf-8")
                 subprocess.run([
-                    "clang", "-target", "i386-elf", "-ffreestanding", "-fno-pie",
+                    "clang", "-target", "x86_64-elf", "-ffreestanding", "-fno-pie",
                     "-fno-stack-protector", "-mno-red-zone", "-c", str(c_path), "-o", str(object_path),
                 ], check=True)
                 subprocess.run([
-                    "ld", "-m", "elf_i386", "-Ttext", "0x1000", "--oformat", "binary",
+                    "ld", "-m", "elf_x86_64", "-Ttext", "0x1000", "--oformat", "binary",
                     "-e", "kernel_main", str(object_path), "-o", args.freestanding,
                 ], check=True)
         elif args.native:

@@ -11,6 +11,7 @@ class FreestandingCompilerTests(unittest.TestCase):
         program = Parser(Lexer('println("ready")').tokenize()).parse()
         generated = FreestandingCompiler().compile(program)
         self.assertIn("static void boot_screen", generated)
+        self.assertIn("typedef unsigned long long u64", generated)
         self.assertIn("frame < 55", generated)
         self.assertIn("gradient_color", generated)
         self.assertIn('write_text("ready\\n")', generated)

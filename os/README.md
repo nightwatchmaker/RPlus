@@ -27,7 +27,7 @@ The kernel ends in an intentional low-power `hlt` idle loop after printing its r
 
 - real BIOS boot sector with `0x55AA` signature
 - BIOS disk read of a separate kernel stage
-- 32-bit protected-mode handoff
+- 64-bit long-mode handoff
 - freestanding R+ kernel binary
 - VGA text-mode boot screen with a green-to-red spinning ring for about three seconds
 - VGA text-mode output

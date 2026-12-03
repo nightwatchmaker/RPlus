@@ -23,7 +23,8 @@ class FreestandingCompiler:
             messages.append(value.value)
 
         writes = "\n".join(f"    write_text({json.dumps(message + chr(10))});" for message in messages)
-        return f'''typedef unsigned char u8;
+        return f'''typedef unsigned long long u64;
+        typedef unsigned char u8;
         typedef unsigned short u16;
         typedef unsigned int u32;
 

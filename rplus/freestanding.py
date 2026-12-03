@@ -22,7 +22,7 @@ class FreestandingCompiler:
                 raise CompileError("freestanding println requires a String literal")
             messages.append(value.value)
 
-        writes = "\n".join(f"    write_text({json.dumps(message)});" for message in messages)
+        writes = "\n".join(f"    write_text({json.dumps(message + chr(10))});" for message in messages)
         return f'''typedef unsigned char u8;
         typedef unsigned short u16;
         typedef unsigned int u32;
@@ -56,11 +56,12 @@ class FreestandingCompiler:
             while (pit_counter() != 0) {{ }}
         }}
 
-        static u8 gradient_color(u32 x) {{
-            if (x < 34) return 10;
-            if (x < 38) return 2;
-            if (x < 42) return 14;
-            if (x < 46) return 4;
+        static u8 gradient_color(u32 x, u32 phase) {{
+            u32 shifted = (x - 32 + phase * 2) % 17;
+            if (shifted < 4) return 10;
+            if (shifted < 8) return 2;
+            if (shifted < 12) return 14;
+            if (shifted < 15) return 4;
             return 12;
         }}
 
@@ -80,7 +81,7 @@ class FreestandingCompiler:
                     int distance = dx * dx + dy * dy;
                     if (distance >= 45 && distance <= 85) {{
                         int dot = dx * dir_x[direction] + dy * dir_y[direction];
-                        u8 color = gradient_color((u32)x);
+                        u8 color = gradient_color((u32)x, phase);
                         if (dot > 8) color = 15;
                         VGA[y * 80 + x] = (u16)'O' | ((u16)color << 8);
                     }}

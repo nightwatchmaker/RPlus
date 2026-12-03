@@ -13,7 +13,7 @@ class FreestandingCompilerTests(unittest.TestCase):
         self.assertIn("static void boot_screen", generated)
         self.assertIn("frame < 55", generated)
         self.assertIn("gradient_color", generated)
-        self.assertIn('write_text("ready")', generated)
+        self.assertIn('write_text("ready\\n")', generated)
         self.assertIn('"hlt"', generated)
 
 

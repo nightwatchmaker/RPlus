@@ -14,6 +14,7 @@ class FreestandingCompilerTests(unittest.TestCase):
         self.assertIn("frame < 55", generated)
         self.assertIn("gradient_color", generated)
         self.assertIn('write_text("ready")', generated)
+        self.assertIn('"hlt"', generated)
 
 
 if __name__ == "__main__":

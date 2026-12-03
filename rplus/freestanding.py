@@ -117,9 +117,15 @@ class FreestandingCompiler:
             }}
         }}
 
+        static void idle(void) {{
+            for (;;) {{
+                __asm__ volatile ("hlt");
+            }}
+        }}
+
         void kernel_main(void) {{
             boot_screen();
 {writes}
-            for (;;) {{ }}
+            idle();
         }}
 '''

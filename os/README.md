@@ -22,7 +22,8 @@ Do not use `sudo make run`; `sudo` removes the desktop display authorization, so
 make run-headless
 ```
 
-Current scope:
+The kernel ends in an intentional low-power `hlt` idle loop after printing its ready messages. It is not a crash yet; there is no scheduler or shell to return to. QEMU will keep showing the last VGA frame until the VM is closed.
+
 
 - real BIOS boot sector with `0x55AA` signature
 - BIOS disk read of a separate kernel stage

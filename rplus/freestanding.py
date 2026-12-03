@@ -205,6 +205,7 @@ class FreestandingCompiler:
 
         void kernel_main(void) {{
             boot_screen();
+            clear_screen();
 {writes}
             shell();
         }}

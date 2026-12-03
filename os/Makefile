@@ -24,10 +24,10 @@ $(IMAGE): $(BOOT) $(KERNEL)
 	dd if=$(KERNEL) of=$(IMAGE) bs=512 seek=1 conv=notrunc status=none
 
 run: $(IMAGE)
-	qemu-system-i386 -drive format=raw,file=$(IMAGE) -m 16M
+	qemu-system-x86_64 -drive format=raw,file=$(IMAGE) -m 16M
 
 run-headless: $(IMAGE)
-	qemu-system-i386 -drive format=raw,file=$(IMAGE) -m 16M -display none -monitor none -serial none
+	qemu-system-x86_64 -drive format=raw,file=$(IMAGE) -m 16M -display none -monitor none -serial none
 
 clean:
 	rm -rf $(BUILD)

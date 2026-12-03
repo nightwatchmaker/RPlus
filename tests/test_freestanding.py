@@ -17,6 +17,9 @@ class FreestandingCompilerTests(unittest.TestCase):
         self.assertIn('"hlt"', generated)
         self.assertIn("static void shell", generated)
         self.assertIn("commands: help, clear, halt", generated)
+        self.assertIn("static void update_cursor", generated)
+        self.assertIn("0x3d4", generated)
+        self.assertIn('"pause"', generated)
 
 
 if __name__ == "__main__":

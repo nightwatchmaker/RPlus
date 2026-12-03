@@ -107,6 +107,18 @@ class FreestandingCompiler:
             }}
         }}
 
+        static void update_cursor(void) {{
+            u16 position = (u16)cursor;
+            port_out(0x3d4, 0x0a);
+            port_out(0x3d5, 0x0e);
+            port_out(0x3d4, 0x0b);
+            port_out(0x3d5, 0x0f);
+            port_out(0x3d4, 0x0f);
+            port_out(0x3d5, (u8)(position & 0xff));
+            port_out(0x3d4, 0x0e);
+            port_out(0x3d5, (u8)(position >> 8));
+        }}
+
         static void put_char(char character) {{
             if (character == '\\n') {{
                 cursor = (cursor / 80 + 1) * 80;
@@ -117,11 +129,13 @@ class FreestandingCompiler:
                 VGA[cursor++] = (u16)(unsigned char)character | 0x0F00;
             }}
             if (cursor >= 80 * 25) cursor = 0;
+            update_cursor();
         }}
 
         static void clear_screen(void) {{
             for (u32 i = 0; i < 80 * 25; i++) VGA[i] = (u16)' ' | 0x0F00;
             cursor = 0;
+            update_cursor();
         }}
 
         static void write_text(const char *text) {{
@@ -129,7 +143,7 @@ class FreestandingCompiler:
         }}
 
         static u8 keyboard_scan_code(void) {{
-            while ((port_in(0x64) & 1) == 0) __asm__ volatile ("hlt");
+            while ((port_in(0x64) & 1) == 0) __asm__ volatile ("pause");
             return port_in(0x60);
         }}
 
